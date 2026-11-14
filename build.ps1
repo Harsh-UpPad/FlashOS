@@ -1,3 +1,6 @@
+# Ensure directories exist
+mkdir -p bin/os
+
 # Assemble boot and kernel
 nasm -f bin boot.asm -o bin/boot.bin
 nasm -f bin kernel.asm -o bin/kernel.bin
