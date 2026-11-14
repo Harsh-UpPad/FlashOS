@@ -1,4 +1,4 @@
-[org 0x7E00]\
+[org 0x7E00]
 [BITS 16]
 
 start:
@@ -12,7 +12,7 @@ start:
 
     mov ax, 0x4F01
     mov cx, 0x118
-    mov di, 0x9000          ; VBE Mode Info Block stored at 0x9000
+    mov di, 0x5000          ; VBE Mode Info Block stored at 0x5000
     int 0x10
     cmp ax, 0x004F
     jne halt                ; Halt if VBE mode 0x118 is unsupported
@@ -49,12 +49,12 @@ start:
     mov es, ax
     sti
 
-    ; 4. Read dynamic VBE parameters from 0x9000
-    movzx eax, byte [0x9000 + 25]   ; BitsPerPixel
+    ; 4. Read dynamic VBE parameters from 0x5000
+    movzx eax, byte [0x5000 + 25]   ; BitsPerPixel
     shr eax, 3                      ; Convert bits to bytes per pixel
     mov [bpp], eax
 
-    movzx eax, word [0x9000 + 16]   ; BytesPerScanLine (pitch)
+    movzx eax, word [0x5000 + 16]   ; BytesPerScanLine (pitch)
     mov [pitch], eax
 
     ; 5. Initialize USB Legacy
@@ -90,7 +90,50 @@ start:
 
     call restore_cursor_bg          ; Erase cursor at old position
     call save_cursor_bg             ; Save background at new position
+
+    call check_left_clicked
+    cmp eax, 2
+    je .open_settings
+
+    call cursor_app_check
+    cmp eax, 1
+    je .switch_cursor_click
+    mov byte [is_cursor_click], 0
+
+    mov dword [current_cursor], cursor       ; Outside box: set 32-bit pointer to cursor
+    jmp .draw_cursor
+
+.switch_cursor_click:
+    mov dword [current_cursor], cursor_click ; Inside box: set 32-bit pointer to cursor_click
+    mov byte [is_cursor_click], 1
+
+.draw_cursor:
     call .draw_cursor_only          ; Draw cursor at new position
+    jmp .main_loop
+
+.open_settings:
+    mov dword [x], 350
+    mov dword [y], 350
+    mov dword [color], 0x00AAAAAA
+    mov dword [w], 400
+    mov dword [h], 300
+    call draw_rect
+
+    mov dword [x], 350
+    mov dword [y], 350
+    mov dword [color], 0x00CCCCCC
+    mov dword [w], 400
+    mov dword [h], 50
+    call draw_rect
+
+    mov dword [img_ptr], x_letter
+    mov dword [x], 700
+    mov dword [y], 350
+    mov dword [h], 8
+    mov dword [scale], 6
+    mov dword [color], 0x00FFFFFF
+    call draw_scaled_bitmap
+
     jmp .main_loop
 
 .draw_cursor_only:
@@ -98,7 +141,8 @@ start:
     mov [x], eax
     mov eax, [mouse_y]
     mov [y], eax
-    mov dword [img_ptr], cursor
+    mov eax, [current_cursor]       ; Read the 32-bit address stored in current_cursor
+    mov [img_ptr], eax
     mov dword [w], 8
     mov dword [h], 8
     mov dword [color], 0x00FFFFFF
@@ -122,5 +166,5 @@ gdt_desc:
     dd gdt_start
 
 %include "varibles.asm"
-%include "draw-functions.asm"
+%include "draw_functions.asm"
 %include "mouse_driver.asm"

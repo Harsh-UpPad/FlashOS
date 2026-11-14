@@ -43,7 +43,7 @@ align 4
 dap:
     db 0x10
     db 0
-    dw 8
+    dw 128
     dw 0x7E00
     dw 0x0000
     dq 1

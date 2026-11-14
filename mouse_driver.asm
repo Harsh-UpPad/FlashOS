@@ -141,3 +141,38 @@ poll_mouse:
 .no_packet:
     clc                             ; CF = 0
     ret
+
+cursor_app_check:
+    movzx eax, byte [setting_app_coorsX] ; Pad the byte to eax
+    cmp dword [mouse_x], eax
+    ja .x_check ; Check if is higher than the lower limit
+.not_true:
+    mov eax, 0
+    ret
+.x_check:
+    movzx eax, byte [setting_app_coorsX + 1] ; Pad the next byte to eax
+    cmp dword [mouse_x], eax
+    ja .not_true ; Check if is higher than the upper limit
+.y_check:
+    movzx eax, byte [setting_app_coorsY] ; Pad the byte to eax
+    cmp dword [mouse_y], eax
+    jb .not_true ; Check if is below than the lower limit
+    movzx eax, byte [setting_app_coorsY + 1] ; Pad the next byte to eax
+    cmp dword [mouse_y], eax
+    ja .not_true ; Check if is higher than the higher limit
+    mov eax, 1
+    ret
+
+check_left_clicked:
+    cmp byte [mouse_btn], 00000001b
+    je .left_is_clicked
+    mov eax, 0
+    ret
+.left_is_clicked:
+    mov eax, 1
+    cmp byte [is_cursor_click], 00000001b
+    je .click_clicked_left_click
+    ret
+.click_clicked_left_click:
+    mov eax, 2
+    ret

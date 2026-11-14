@@ -14,7 +14,7 @@ fill_loop:
 draw_screen:
     ; Pass 1: Fill entire screen (768 rows) with green
     mov dword [color], 0x00406F2E   ; 0x00RRGGBB
-    mov ecx, [0x9000 + 40]          ; PhysBasePtr
+    mov ecx, [0x5000 + 40]          ; PhysBasePtr
     mov eax, [pitch]
     imul eax, 768                   ; Total screen bytes = pitch * height
     lea edx, [ecx + eax]
@@ -22,7 +22,7 @@ draw_screen:
 
     ; Pass 2: Draw cyan bar over top portion (131 rows ~= 1280*1024/10 pixels)
     mov dword [color], 0x0000FFFF   ; 0x00RRGGBB
-    mov ecx, [0x9000 + 40]          ; PhysBasePtr
+    mov ecx, [0x5000 + 40]          ; PhysBasePtr
     mov eax, [pitch]
     imul eax, 200                   ; 200 rows of 1024px wide
     lea edx, [ecx + eax]
@@ -36,7 +36,7 @@ draw_rect:
     imul ebx, [pitch]               ; ebx = y * pitch
     mov eax, [x]
     imul eax, [bpp]                 ; eax = x * bpp
-    mov ecx, [0x9000 + 40]          ; ecx = PhysBasePtr
+    mov ecx, [0x5000 + 40]          ; ecx = PhysBasePtr
     add ecx, ebx                    ; + y offset
     add ecx, eax                    ; + x offset (top-left corner)
 
@@ -65,7 +65,7 @@ draw_bitmap:
     imul ebx, [pitch]
     mov eax, [x]
     imul eax, [bpp]
-    mov ecx, [0x9000 + 40]          ; PhysBasePtr (from 0x9000)
+    mov ecx, [0x5000 + 40]          ; PhysBasePtr (from 0x5000)
     add ecx, ebx
     add ecx, eax
 
@@ -163,7 +163,7 @@ save_cursor_bg:
 
     imul ebx, [pitch]
     imul eax, [bpp]
-    mov ecx, [0x9000 + 40]
+    mov ecx, [0x5000 + 40]
     add ecx, ebx
     add ecx, eax
 
@@ -192,7 +192,7 @@ restore_cursor_bg:
 
     imul ebx, [pitch]
     imul eax, [bpp]
-    mov ecx, [0x9000 + 40]
+    mov ecx, [0x5000 + 40]
     add ecx, ebx
     add ecx, eax
 
